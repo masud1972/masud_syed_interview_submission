@@ -1,27 +1,31 @@
 # Getting Started with Terraform
 
-Terraform is the most popular langauge for defining and provisioning infrastructure as code (IaC).
+Terraform is an open-source tool for defining and provisioning infrastructure as code (IaC).
 
-To install Terraform, simply visit [Terraform.io](https://www.terraform.io/downloads.html) and download the compressed binary application executable file deliverable for your platform, machine or environment on which you like to run code and do development.
+## Step 1: Install Terraform
 
-With Terraform installed, let's dive right into it and start creating some infrastructure.
+Download the Terraform binary for your operating system from [Terraform.io](https://www.terraform.io/downloads).  
+Follow the installation instructions for your platform.
 
-Most guys find it easiest to create a new directory on there local machine and create Terraform configuration code inside it.
+## Step 2: Create a Project Directory
 
-```shell
+
+Create a directory for your Terraform configuration files.
+bash
 $ mkdir terraform-demo
 $ cd terraform-demo
-```
 
-Next, create a file for your Terraform configuration code.
+## Step 3: Create a Configuration File
 
-```shell
+Create a file named main.tf.
+
+bash
+Copy code
 $ touch main.tf
-```
+Paste the following configuration into the file:
 
-Paste the following lines into the file.
-
-```hcl
+hcl
+Copy code
 terraform {
   required_providers {
     docker = {
@@ -29,9 +33,15 @@ terraform {
     }
   }
 }
+
 provider "docker" {
-    host = "unix:///var/run/docker.sock"
+  host = "unix:///var/run/docker.sock"
 }
+
+resource "docker_image" "nginx" {
+  name = "nginx:latest"
+}
+
 resource "docker_container" "nginx" {
   image = docker_image.nginx.latest
   name  = "training"
@@ -40,29 +50,26 @@ resource "docker_container" "nginx" {
     external = 80
   }
 }
-resource "docker_image" "nginx" {
-  name = "nginx:latest"
-}
-```
+## Step 4: Initialize Terraform
+Run the following command to initialize the workspace and install the Docker provider.
 
-Initialize Terraform with the `init` command. The AWS provider will be installed. 
-
-```shell
+bash
+Copy code
 $ terraform init
-```
+Check the output for errors. If successful, Terraform will download the required provider plugins.
 
-You shoud check for any errors. If it ran successfully, provision the resource with the `apply` command.
+## Step 5: Apply the Configuration
+Run the configuration to create the container.
 
-```shell
+bash
+Copy code
 $ terraform apply
-```
+Terraform displays the planned changes. Type yes to confirm and create the resources.
 
-The command will take up to a few minutes to run and will display a message indicating that the resource was created.
+## Step 6: Destroy the Infrastructure
+To remove the container and clean up the resources:
 
-Finally, destroy the infrastructure.
-
-```shell
+bash
+Copy code
 $ terraform destroy
-```
-
-Look for a message are the bottom of the output asking for confirmation. Type `yes` and hit ENTER. Terraform will destroy the resources it had created earlier.
+Type yes when prompted to confirm. Terraform removes all previously created resources.
